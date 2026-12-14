@@ -1,0 +1,8 @@
+Package: com.vaxora.ff
+Name: Vaxora
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Vaxora iOS Mod Menu
+Maintainer: Vaxora
+Author: Vaxora
+Section: Tweaks
