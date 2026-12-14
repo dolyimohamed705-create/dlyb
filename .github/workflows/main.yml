@@ -1,0 +1,38 @@
+name: Build Vaxora iOS
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Theos & iOS SDK
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          mkdir -p $THEOS/sdks
+          curl -L https://github.com/xybp888/iOS-SDKs/releases/download/iOS-SDKs/iPhoneOS14.5.sdk.tar.xz -o sdk.tar.xz
+          tar -xf sdk.tar.xz -C $THEOS/sdks/
+          rm -f sdk.tar.xz
+          echo "THEOS=$THEOS" >> $GITHUB_ENV
+
+      - name: Build Package
+        run: |
+          make clean package FINALPACKAGE=1
+
+      - name: Upload Build Output
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vaxora-iOS-Build
+          path: |
+            packages/*.deb
+            .theos/obj/debug/*.dylib
+            .theos/obj/*.dylib
+          if-no-files-found: warn
